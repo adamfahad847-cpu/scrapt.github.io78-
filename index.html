@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fahad Cement Company</title>
+
+<style>
+* {margin:0;padding:0;box-sizing:border-box;}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #d7d2cc, #304352);
+    color: #222;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 230px;
+    height: 100vh;
+    position: fixed;
+    background: #1c2833;
+    color: white;
+    padding: 20px;
+}
+
+.sidebar h2 {
+    margin-bottom: 20px;
+    color: #f39c12;
+}
+
+.sidebar a {
+    display: block;
+    margin: 15px 0;
+    cursor: pointer;
+}
+
+/* Main */
+.main {
+    margin-left: 250px;
+    padding: 30px;
+}
+
+.section {display:none;}
+.active {display:block;}
+
+/* Cards */
+.card {
+    background: white;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 10px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+}
+
+/* Inputs */
+input {
+    padding: 10px;
+    margin: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+/* Button */
+button {
+    padding: 10px 15px;
+    background: #e67e22;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ca6f1e;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+}
+
+th {
+    background: #ecf0f1;
+}
+</style>
+
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Fahad Cement</h2>
+
+    <a onclick="show('home')">Home</a>
+    <a onclick="show('dashboard')">Dashboard</a>
+    <a onclick="show('stock')">Stock</a>
+    <a onclick="show('add')">Add Cement</a>
+    <a onclick="show('about')">About</a>
+    <a onclick="show('signup')">Signup</a>
+    <a onclick="show('login')">Login</a>
+</div>
+
+<div class="main">
+
+<!-- HOME -->
+<div id="home" class="section active">
+    <h1 id="welcome">Welcome to Fahad Cement Company</h1>
+    <p>Manage cement stock, pricing, and inventory efficiently.</p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section">
+    <h1>Dashboard</h1>
+
+    <div class="card">
+        Total Bags: <b id="bags">0</b>
+    </div>
+
+    <div class="card">
+        Total Value: ₦<b id="value">0</b>
+    </div>
+</div>
+
+<!-- STOCK -->
+<div id="stock" class="section">
+    <h1>Cement Stock</h1>
+
+    <input type="text" id="search" placeholder="Search..." onkeyup="searchStock()">
+
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Bags</th>
+                <th>Price (₦)</th>
+                <th>Total</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="table"></tbody>
+    </table>
+</div>
+
+<!-- ADD -->
+<div id="add" class="section">
+    <h1>Add Cement</h1>
+
+    <input id="type" placeholder="Cement Type"><br>
+    <input type="number" id="bagsInput" placeholder="Number of Bags"><br>
+    <input type="number" id="price" placeholder="Price per Bag"><br>
+
+    <button onclick="addStock()">Add</button>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="section">
+    <h1>About</h1>
+    <div class="card">
+        Fahad Cement Company System helps track inventory, pricing,
+        and total stock value for efficient business management.
+    </div>
+</div>
+
+<!-- SIGNUP -->
+<div id="signup" class="section">
+    <h1>Create Account</h1>
+
+    <input id="name" placeholder="Name"><br>
+    <input id="email" placeholder="Email"><br>
+    <input id="password" type="password" placeholder="Password"><br>
+
+    <button onclick="signup()">Register</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="section">
+    <h1>Login</h1>
+
+    <input id="loginEmail" placeholder="Email"><br>
+    <input id="loginPassword" type="password" placeholder="Password"><br>
+
+    <button onclick="login()">Login</button>
+</div>
+
+</div>
+
+<script>
+// Navigation
+function show(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// AUTH
+function signup(){
+    let name = val("name");
+    let email = val("email");
+    let password = val("password");
+
+    if(!name||!email||!password) return alert("Fill all fields");
+
+    localStorage.setItem("user", JSON.stringify({name,email,password}));
+    alert("Account created!");
+}
+
+function login(){
+    let email = val("loginEmail");
+    let password = val("loginPassword");
+
+    let user = JSON.parse(localStorage.getItem("user"));
+
+    if(!user) return alert("No account");
+
+    if(email===user.email && password===user.password){
+        document.getElementById("welcome").innerText = "Welcome " + user.name;
+        show('home');
+    } else {
+        alert("Wrong details");
+    }
+}
+
+// STOCK SYSTEM
+let stock = JSON.parse(localStorage.getItem("stock")) || [];
+
+function addStock(){
+    let type = val("type");
+    let bags = Number(val("bagsInput"));
+    let price = Number(val("price"));
+
+    if(!type || !bags || !price){
+        alert("Fill all fields");
+        return;
+    }
+
+    stock.push({type, bags, price});
+    save();
+}
+
+function display(list=stock){
+    let table = document.getElementById("table");
+    let totalBags = document.getElementById("bags");
+    let totalValue = document.getElementById("value");
+
+    table.innerHTML="";
+    let bagsSum = 0;
+    let valueSum = 0;
+
+    list.forEach((s,i)=>{
+        let total = s.bags * s.price;
+
+        bagsSum += s.bags;
+        valueSum += total;
+
+        table.innerHTML += `
+        <tr>
+            <td>${s.type}</td>
+            <td>${s.bags}</td>
+            <td>${s.price}</td>
+            <td>${total}</td>
+            <td><button onclick="deleteStock(${i})">Delete</button></td>
+        </tr>`;
+    });
+
+    totalBags.innerText = bagsSum;
+    totalValue.innerText = valueSum;
+}
+display();
+
+function deleteStock(i){
+    stock.splice(i,1);
+    save();
+}
+
+function searchStock(){
+    let q = document.getElementById("search").value.toLowerCase();
+
+    let filtered = stock.filter(s =>
+        s.type.toLowerCase().includes(q)
+    );
+
+    display(filtered);
+}
+
+function save(){
+    localStorage.setItem("stock", JSON.stringify(stock));
+    display();
+}
+
+// Helper
+function val(id){
+    return document.getElementById(id).value;
+}
+</script>
+
+</body>
+</html>
